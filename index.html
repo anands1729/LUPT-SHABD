@@ -2087,6 +2087,29 @@ button,.btn,.word-card,.language-card,.person{will-change:transform}
 
 
 </style>
+<style>
+.hero .hero-top-meta,.hero .hero-grid,.hero .hero-colophon,.hero .hero-inner{pointer-events:none}
+.hero :is(a,button,input,select){pointer-events:auto}
+.hero .float-word{pointer-events:auto!important;cursor:pointer;background:none;border:0;padding:4px}
+.hero .float-word:hover,.hero .float-word:focus-visible{opacity:1!important;animation-play-state:paused!important}
+#site-note p{max-width:65ch;line-height:1.7}
+#bhasha{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#bhashaBubble{width:min(280px,80vw);background:#fffaf0;color:#1d2b33;border:2px solid #b65b38;border-radius:16px 16px 4px 16px;padding:14px;font-size:14px;line-height:1.5;box-shadow:0 8px 24px #0003}
+#bhashaBubble[hidden]{display:none}
+#bhashaBubble button{margin:10px 8px 0 0;padding:6px 10px;border:1px solid #b65b38;border-radius:8px;background:none;color:inherit;cursor:pointer}
+#bhashaFace{width:76px;height:76px;border:0;background:none;padding:0;cursor:pointer;animation:bob 3s ease-in-out infinite}
+.eye{transform-origin:center;transform-box:fill-box;animation:blink 4s infinite}
+.talk .mouth{transform-origin:center;transform-box:fill-box;animation:chat .25s 8 alternate}
+@keyframes bob{50%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes blink{95%{transform:scaleY(.1)}}
+@keyframes chat{to{transform:scaleY(.3)}}
+@media(prefers-reduced-motion:reduce){#bhasha *{animation:none!important}}
+</style>
+<style>
+#bhashaFace{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#ffe28a99 35%,transparent 70%)}
+#bhashaFace svg{animation:swoop 1.4s ease-out both}
+@keyframes swoop{0%{transform:translate(-60vw,-50vh) rotate(-30deg)}70%{transform:translate(0,4px) rotate(8deg) scale(1.2)}100%{transform:none}}
+</style>
 </head>
 <body>
 
@@ -2117,7 +2140,7 @@ button,.btn,.word-card,.language-card,.person{will-change:transform}
 <main id="home">
   <!-- HERO SECTION -->
   <section class="hero">
-    <div class="floating-layer" id="floatingLayer" aria-hidden="true"></div>
+    <div class="floating-layer" id="floatingLayer"></div>
 
     <div class="hero-top-meta">
       <span>DIGITAL HUMANITIES LEXICOGRAPHICAL REPOSITORY</span>
@@ -2515,19 +2538,20 @@ button,.btn,.word-card,.language-card,.person{will-change:transform}
         <div class="contributors-list">
           <div class="contributor-item">
             <strong>Rimpa Garai</strong>
-            <span class="contributor-id">26MA0020</span>
           </div>
           <div class="contributor-item">
             <strong>Anand Subhas Shivanagudi</strong>
-            <span class="contributor-id">26MA0004</span>
           </div>
           <div class="contributor-item">
             <strong>Aleem Rafeek</strong>
-            <span class="contributor-id">26MA0002</span>
           </div>
         </div>
       </div>
     </div>
+  </section>
+  <section id="site-note">
+    <h2>About this website</h2>
+    <p>Lupt Shabd (“hidden words”) is a small digital archive of 100 rare and fading words from Malayalam, Kannada and Bengali. Search the collection, open a word to see its meaning and source, or tap one floating at the top of the page. Bhāṣā, in the corner, has stories to tell.</p>
   </section>
 </main>
 
@@ -4260,7 +4284,10 @@ function spawnFloatingWords() {
     [48,92,5],[12,60,-8],[82,9,6],[57,20,-5],[38,65,8]
   ];
   specimens.forEach((w, i) => {
-    const span = document.createElement("span");
+    const span = document.createElement("button");
+    span.type = "button";
+    span.title = w.transliteration + ": " + w.meaning;
+    span.onclick = () => openWordById(w.identifier);
     span.className = "float-word";
     span.dataset.language = w.language;
     span.textContent = w.native_word;
@@ -4369,6 +4396,85 @@ $("uiLang").addEventListener("change", () => {
 
 // Run
 window.addEventListener("DOMContentLoaded", init);
+</script>
+<div id="bhasha">
+  <div id="bhashaBubble" aria-live="polite">
+    <div id="bhashaText">When Bhāṣā speaks once, the dictionary takes notes a hundred times!</div>
+    <button type="button" id="bhashaNext">Tell me more</button><button type="button" id="bhashaHide">Hush now</button>
+  </div>
+  <button type="button" id="bhashaFace" aria-label="Talk to Bhāṣā">
+    <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 80Q14 50 40 50T68 80Z" fill="#2f7d55"/><path d="M22 58L58 80H45L18 66Z" fill="#f2b632"/><circle cx="40" cy="11" r="10" fill="#cfd3d6"/><circle cx="40" cy="31" r="22" fill="#cfd3d6"/><ellipse cx="40" cy="35" rx="17" ry="19" fill="#b9784f"/><path d="M22 30Q30 14 40 19Q50 14 58 30Q56 9 40 9T22 30" fill="#cfd3d6"/><circle cx="40" cy="25" r="1.8" fill="#b3261e"/><g class="eye" fill="#1d2b33"><circle cx="32" cy="33" r="2.3"/><circle cx="48" cy="33" r="2.3"/></g><g fill="none" stroke="#5b4636" stroke-width="1.5"><circle cx="32" cy="33" r="6"/><circle cx="48" cy="33" r="6"/><path d="M38 33h4"/></g><path class="mouth" d="M33 43Q40 52 47 43Z" fill="#7a2e22"/><g transform="rotate(-8 40 68)"><rect x="18" y="63" width="44" height="11" rx="2" fill="#e3c48a"/><path d="M24 67h32M24 71h32" stroke="#7a5a2e"/></g></svg>
+  </button>
+</div>
+<script>
+(() => {
+  const facts = [
+    "“Malayalam” reads the same backwards in English. It was showing off before showing off was cool.",
+    "Kannada letters are famously round. One popular explanation: straight strokes could split palm leaves. Curves: the original screen protector.",
+    "21 February, International Mother Language Day, honours the 1952 Bengali language movement in Dhaka. People stood up for their words. Respect!",
+    "The English word “teak” comes from Malayalam. Your fancy furniture is secretly multilingual.",
+    "“Jute” comes from Bengali. Even your gunny bag has a mother tongue.",
+    "Hermann Gundert, who made a great Malayalam dictionary, was the grandfather of novelist Hermann Hesse. Talented family. Terribly unfair.",
+    "Ferdinand Kittel’s Kannada dictionary came out in 1894. No Ctrl+F. Just patience and possibly a lot of coffee.",
+    "Rabindranath Tagore wrote the national anthems of both India and Bangladesh. Some of us can’t finish one text message.",
+    "Malayalam’s ഴ (zha) has made countless visitors twist their tongues. The tongue has filed a complaint."
+  ];
+  const openers = ["Psst! ", "Breaking news! ", "Don’t tell the dictionary, but ", "Drumroll… "];
+  const bubble = $("bhashaBubble"), face = $("bhashaFace");
+  let n = 0;
+  function say() {
+    let t;
+    if (n % 2) {
+      const w = WORDS[Math.floor(Math.random() * WORDS.length)];
+      t = openers[Math.floor(Math.random() * openers.length)] + w.native_word + " (" + w.transliteration + ") is a " + w.language + " word for “" + w.meaning + "”. Use it at dinner and watch eyebrows rise.";
+    } else t = facts[(n / 2) % facts.length];
+    n++;
+    bubble.hidden = false;
+    $("bhashaText").textContent = t;
+    face.classList.remove("talk"); void face.offsetWidth; face.classList.add("talk");
+  }
+  $("bhashaNext").onclick = face.onclick = say;
+  $("bhashaHide").onclick = () => bubble.hidden = true;
+  if (innerWidth < 700) bubble.hidden = true;
+})();
+</script>
+<script>
+(() => {
+  const word = $("modalWord");
+  const fig = document.createElement("figure");
+  fig.style.cssText = "margin:12px 0;text-align:center;font-size:13px";
+  $("modalMeaning").after(fig);
+  let current = "";
+  async function show() {
+    const w = WORDS.find(x => x.native_word === word.textContent.trim());
+    if (!w || w.identifier === current) return;
+    const id = current = w.identifier;
+    fig.textContent = "Looking for a picture…";
+    const q = w.meaning.split("/")[0].replace(/\(.*?\)/g, "").trim();
+    try {
+      const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&prop=pageimages%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=500&pilicense=free&gsrsearch=" + encodeURIComponent(q);
+      const data = await (await fetch(url)).json();
+      if (id !== current) return;
+      const page = Object.values(data.query?.pages || {}).sort((a, b) => a.index - b.index).find(x => x.thumbnail);
+      if (!page) { fig.textContent = "No reference picture found for this word."; return; }
+      const img = new Image();
+      img.src = page.thumbnail.source;
+      img.alt = page.title;
+      img.style.cssText = "max-width:100%;max-height:240px;border-radius:8px";
+      const link = document.createElement("a");
+      link.href = page.fullurl;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Related picture from Wikipedia: " + page.title;
+      const cap = document.createElement("figcaption");
+      cap.append(link);
+      fig.replaceChildren(img, cap);
+    } catch (e) {
+      if (id === current) { fig.textContent = "Picture unavailable. Check your internet connection."; current = ""; }
+    }
+  }
+  new MutationObserver(show).observe(word, { childList: true, characterData: true, subtree: true });
+})();
 </script>
 </body>
 </html>
